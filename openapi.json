@@ -1,0 +1,136 @@
+{
+  "openapi": "3.0.2",
+  "info": {
+    "title": "user-service",
+    "version": "1.0.0",
+    "description": "Servicio de usuarios con CRUD completo"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {"status": {"type": "string"}},
+                  "example": {"status": "ok"}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users": {
+      "get": {
+        "tags": ["Users"],
+        "responses": {
+          "200": {
+            "description": "Lista de usuarios",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {"$ref": "#/components/schemas/UserResponse"},
+                  "example": [{"id": 1, "name": "Alice", "email": "alice@example.com"}]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Users"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/UserCreateRequest"},
+              "examples": {
+                "default": {
+                  "value": {"name": "Alice", "email": "alice@example.com", "password": "secret"}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Usuario creado",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/UserResponse"},
+                "examples": {
+                  "default": {"value": {"id": 1, "name": "Alice", "email": "alice@example.com"}}
+                }
+              }
+            }
+          },
+          "400": {"description": "Email ya existe"}
+        }
+      }
+    },
+    "/users/{user_id}": {
+      "get": {
+        "tags": ["Users"],
+        "parameters": [{"name": "user_id", "in": "path", "required": true, "schema": {"type": "integer"}}],
+        "responses": {
+          "200": {
+            "description": "Usuario",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UserResponse"}}}
+          },
+          "404": {"description": "No encontrado"}
+        }
+      },
+      "put": {
+        "tags": ["Users"],
+        "parameters": [{"name": "user_id", "in": "path", "required": true, "schema": {"type": "integer"}}],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UserUpdateRequest"}}}
+        },
+        "responses": {
+          "200": {"description": "Actualizado", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UserResponse"}}}},
+          "404": {"description": "No encontrado"}
+        }
+      },
+      "delete": {
+        "tags": ["Users"],
+        "parameters": [{"name": "user_id", "in": "path", "required": true, "schema": {"type": "integer"}}],
+        "responses": {"204": {"description": "Eliminado"}, "404": {"description": "No encontrado"}}
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "UserResponse": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "integer"},
+          "name": {"type": "string"},
+          "email": {"type": "string", "format": "email"}
+        }
+      },
+      "UserCreateRequest": {
+        "type": "object",
+        "required": ["name", "email", "password"],
+        "properties": {
+          "name": {"type": "string"},
+          "email": {"type": "string", "format": "email"},
+          "password": {"type": "string"}
+        }
+      },
+      "UserUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string"},
+          "email": {"type": "string", "format": "email"},
+          "password": {"type": "string"}
+        }
+      }
+    }
+  }
+}
