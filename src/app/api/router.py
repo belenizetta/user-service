@@ -1,49 +1,33 @@
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
-from ..db.session import get_db
-from ..services.service import UserService
-from ..schemas.requests import UserCreateRequest, UserUpdateRequest
-from ..schemas.responses import UserResponse
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+from typing import Optional
+
+app = FastAPI()
 
 
-router = APIRouter(prefix="/users", tags=["Users"])
+class Role(BaseModel):
+    name: str
 
 
-@router.post("", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
-def create_user(payload: UserCreateRequest, db: Session = Depends(get_db)):
-    service = UserService(db)
-    return service.create(payload)
+class User(BaseModel):
+    id: int
+    username: str
+    email: str
+    role: Optional[Role] = None
 
 
-@router.get("", response_model=list[UserResponse])
-def list_users(db: Session = Depends(get_db)):
-    service = UserService(db)
-    return service.list()
-
-
-@router.get("/{user_id}", response_model=UserResponse)
-def get_user(user_id: int, db: Session = Depends(get_db)):
-    service = UserService(db)
-    user = service.get(user_id)
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
-    return user
-
-
-@router.put("/{user_id}", response_model=UserResponse)
-def update_user(user_id: int, payload: UserUpdateRequest, db: Session = Depends(get_db)):
-    service = UserService(db)
-    updated = service.update(user_id, payload)
-    if not updated:
-        raise HTTPException(status_code=404, detail="User not found")
-    return updated
-
-
-@router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_user(user_id: int, db: Session = Depends(get_db)):
-    service = UserService(db)
-    deleted = service.delete(user_id)
-    if not deleted:
-        raise HTTPException(status_code=404, detail="User not found")
-    return None
-
+@app.post("/users", response_model=User)
+async def create_user(user: User):
+    # Simulación de base de datos
+    users = []
+    for u in users:
+        if u.username == user.username:
+            raise HTTPException(status_code=400, detail="Username already exists")
+    new_user = {
+        "id": len(users) + 1,
+        "username": user.username,
+        "email": user.email,
+        "role": user.role,
+    }
+    users.append(new_user)
+    return new_user
