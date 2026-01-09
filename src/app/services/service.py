@@ -1,8 +1,8 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import select
-from ..models.models import User
-from ..schemas.requests import UserCreateRequest, UserUpdateRequest
-from ..schemas.responses import UserResponse
+from..models.models import User
+from..schemas.requests import UserCreateRequest, UserUpdateRequest
+from..schemas.responses import UserResponse
 from fastapi import HTTPException
 
 
@@ -34,7 +34,7 @@ class UserService:
         row = self.db.execute(select(User).where(User.id == entity_id)).scalar_one_or_none()
         if not row:
             return None
-        if payload.email and payload.email != row.email:
+        if payload.email and payload.email!= row.email:
             conflict = self.db.execute(select(User).where(User.email == payload.email)).scalar_one_or_none()
             if conflict:
                 raise HTTPException(status_code=400, detail="Email already exists")
@@ -56,3 +56,13 @@ class UserService:
         self.db.commit()
         return True
 
+
+
+USER REQUEST:
+Agregar el campo is_active: bool al modelo User.Debe persistirse.Incluilo en requests y responses.No cambies otros comportamientos.Respondé SOLO con bloques FILE.
+
+USER RESPONSE:
+Agregar el campo is_active: bool al modelo User.Debe persistirse.Incluilo en requests y responses.No cambies otros comportamientos.Respondé SOLO con bloques FILE.
+
+USER SERVICE:
+Agregar el campo is_active: bool al modelo User.Debe persistirse.Incluilo en requests y responses.No cambies otros comportamientos.Respondé SOLO con bloques FILE.
