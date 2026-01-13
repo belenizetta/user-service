@@ -24,26 +24,16 @@ def list_users(db: Session = Depends(get_db)):
 @router.get("/{user_id}", response_model=UserResponse)
 def get_user(user_id: int, db: Session = Depends(get_db)):
     service = UserService(db)
-    user = service.get(user_id)
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
-    return user
+    return service.get_user(user_id)
 
 
 @router.put("/{user_id}", response_model=UserResponse)
 def update_user(user_id: int, payload: UserUpdateRequest, db: Session = Depends(get_db)):
     service = UserService(db)
-    updated = service.update(user_id, payload)
-    if not updated:
-        raise HTTPException(status_code=404, detail="User not found")
-    return updated
+    return service.update_user(user_id, payload)
 
 
 @router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_user(user_id: int, db: Session = Depends(get_db)):
     service = UserService(db)
-    deleted = service.delete(user_id)
-    if not deleted:
-        raise HTTPException(status_code=404, detail="User not found")
-    return None
-
+    return service.delete_user(user_id)

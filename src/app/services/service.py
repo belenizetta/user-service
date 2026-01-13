@@ -24,13 +24,13 @@ class UserService:
         rows = self.db.execute(select(User)).scalars().all()
         return [UserResponse(id=r.id, name=r.name, email=r.email) for r in rows]
 
-    def get(self, entity_id: int) -> UserResponse | None:
+    def get_user(self, entity_id: int) -> UserResponse | None:
         row = self.db.execute(select(User).where(User.id == entity_id)).scalar_one_or_none()
         if not row:
             return None
         return UserResponse(id=row.id, name=row.name, email=row.email)
 
-    def update(self, entity_id: int, payload: UserUpdateRequest) -> UserResponse | None:
+    def update_user(self, entity_id: int, payload: UserUpdateRequest) -> UserResponse | None:
         row = self.db.execute(select(User).where(User.id == entity_id)).scalar_one_or_none()
         if not row:
             return None
@@ -48,7 +48,7 @@ class UserService:
         self.db.refresh(row)
         return UserResponse(id=row.id, name=row.name, email=row.email)
 
-    def delete(self, entity_id: int) -> bool:
+    def delete_user(self, entity_id: int) -> bool:
         row = self.db.execute(select(User).where(User.id == entity_id)).scalar_one_or_none()
         if not row:
             return False
@@ -56,3 +56,8 @@ class UserService:
         self.db.commit()
         return True
 
+    def _validate_user_exists(self, user_id: int) -> UserResponse | None:
+        row = self.db.execute(select(User).where(User.id == user_id)).scalar_one_or_none()
+        if not row:
+            return None
+        return UserResponse(id=row.id, name=row.name, email=row.email)
