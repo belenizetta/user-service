@@ -18,17 +18,17 @@ class UserService:
         self.db.add(entity)
         self.db.commit()
         self.db.refresh(entity)
-        return UserResponse(id=entity.id, name=entity.name, email=entity.email)
+        return self._convert_user_to_response(entity)
 
     def list(self) -> list[UserResponse]:
         rows = self.db.execute(select(User)).scalars().all()
-        return [UserResponse(id=r.id, name=r.name, email=r.email) for r in rows]
+        return [self._convert_user_to_response(r) for r in rows]
 
     def get(self, entity_id: int) -> UserResponse | None:
         row = self.db.execute(select(User).where(User.id == entity_id)).scalar_one_or_none()
         if not row:
             return None
-        return UserResponse(id=row.id, name=row.name, email=row.email)
+        return self._convert_user_to_response(row)
 
     def update(self, entity_id: int, payload: UserUpdateRequest) -> UserResponse | None:
         row = self.db.execute(select(User).where(User.id == entity_id)).scalar_one_or_none()
@@ -46,7 +46,7 @@ class UserService:
             row.password = payload.password
         self.db.commit()
         self.db.refresh(row)
-        return UserResponse(id=row.id, name=row.name, email=row.email)
+        return self._convert_user_to_response(row)
 
     def delete(self, entity_id: int) -> bool:
         row = self.db.execute(select(User).where(User.id == entity_id)).scalar_one_or_none()
@@ -56,3 +56,5 @@ class UserService:
         self.db.commit()
         return True
 
+    def _convert_user_to_response(self, user: User) -> UserResponse:
+        return UserResponse(id=user.id, name=user.name, email=user.email)
