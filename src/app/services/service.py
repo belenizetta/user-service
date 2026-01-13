@@ -48,11 +48,5 @@ class UserService:
         self.db.refresh(row)
         return UserResponse(id=row.id, name=row.name, email=row.email)
 
-    def delete(self, entity_id: int) -> bool:
-        row = self.db.execute(select(User).where(User.id == entity_id)).scalar_one_or_none()
-        if not row:
-            return False
-        self.db.delete(row)
-        self.db.commit()
-        return True
-
+    def _convert_user_to_response(self, user: User) -> UserResponse:
+        return UserResponse(id=user.id, name=user.name, email=user.email)
