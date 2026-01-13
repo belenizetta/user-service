@@ -34,10 +34,11 @@ class UserService:
         row = self.db.execute(select(User).where(User.id == entity_id)).scalar_one_or_none()
         if not row:
             return None
-        if payload.email and payload.email != row.email:
-            conflict = self.db.execute(select(User).where(User.email == payload.email)).scalar_one_or_none()
-            if conflict:
-                raise HTTPException(status_code=400, detail="Email already exists")
+        if payload.user_id and payload.user_id != row.user_id:
+            user_service_client = UserServiceClient()
+            user = user_service_client.get_user(payload.user_id)
+            if not user:
+                raise HTTPException(status_code=404, detail="User not found")
         if payload.name is not None:
             row.name = payload.name
         if payload.email is not None:
@@ -55,4 +56,3 @@ class UserService:
         self.db.delete(row)
         self.db.commit()
         return True
-
