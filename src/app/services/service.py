@@ -56,3 +56,5 @@ class UserService:
         self.db.commit()
         return True
 
+    def _convert_user_to_response(self, user: User) -> UserResponse:
+        return UserResponse(id=user.id, name=user.name, email=user.email)
