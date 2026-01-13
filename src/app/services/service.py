@@ -56,3 +56,5 @@ class UserService:
         self.db.commit()
         return True
 
+    def count_users(self) -> int:
+        return self.db.execute(select(User).count()).scalar_one()
