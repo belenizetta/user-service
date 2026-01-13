@@ -11,6 +11,7 @@ class UserService:
         self.db = db
 
     def create(self, payload: UserCreateRequest) -> UserResponse:
+        payload.email = payload.email.lower()  # Convert email to lowercase before saving
         existing = self.db.execute(select(User).where(User.email == payload.email)).scalar_one_or_none()
         if existing:
             raise HTTPException(status_code=400, detail="Email already exists")
@@ -31,6 +32,7 @@ class UserService:
         return UserResponse(id=row.id, name=row.name, email=row.email)
 
     def update(self, entity_id: int, payload: UserUpdateRequest) -> UserResponse | None:
+        payload.email = payload.email.lower()  # Convert email to lowercase before saving
         row = self.db.execute(select(User).where(User.id == entity_id)).scalar_one_or_none()
         if not row:
             return None
@@ -55,4 +57,3 @@ class UserService:
         self.db.delete(row)
         self.db.commit()
         return True
-
