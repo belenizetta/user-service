@@ -10,10 +10,13 @@ class UserService:
     def __init__(self, db: Session):
         self.db = db
 
-    def create(self, payload: UserCreateRequest) -> UserResponse:
+    def _validate_user_data(self, payload: UserCreateRequest | UserUpdateRequest) -> None:
         existing = self.db.execute(select(User).where(User.email == payload.email)).scalar_one_or_none()
         if existing:
             raise HTTPException(status_code=400, detail="Email already exists")
+
+    def create(self, payload: UserCreateRequest) -> UserResponse:
+        self._validate_user_data(payload)
         entity = User(name=payload.name, email=payload.email, password=payload.password)
         self.db.add(entity)
         self.db.commit()
@@ -31,6 +34,7 @@ class UserService:
         return UserResponse(id=row.id, name=row.name, email=row.email)
 
     def update(self, entity_id: int, payload: UserUpdateRequest) -> UserResponse | None:
+        self._validate_user_data(payload)
         row = self.db.execute(select(User).where(User.id == entity_id)).scalar_one_or_none()
         if not row:
             return None
@@ -55,4 +59,3 @@ class UserService:
         self.db.delete(row)
         self.db.commit()
         return True
-
