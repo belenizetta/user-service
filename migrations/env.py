@@ -1,3 +1,4 @@
+DATABASE_URL = 'postgresql+psycopg://postgres:postgres@localhost:5432/app_db'
 from __future__ import annotations
 from logging.config import fileConfig
 from sqlalchemy import engine_from_config
