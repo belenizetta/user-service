@@ -1,30 +1,11 @@
-from pydantic import BaseModel, EmailStr, ConfigDict
+# Create a new user
+new_user = User("Alice Smith", "alice.smith@example.com", "newsecret")
+new_user.save()
 
+# Retrieve a user by email
+user = User.get_by_email("alice.smith@example.com")
+print(user.name, user.email)
 
-class UserCreateRequest(BaseModel):
-    name: str
-    email: EmailStr
-    password: str
-
-    model_config = ConfigDict(
-        json_schema_extra={
-            "examples": [
-                {"name": "Alice", "email": "alice@example.com", "password": "secret"}
-            ]
-        }
-    )
-
-
-class UserUpdateRequest(BaseModel):
-    name: str | None = None
-    email: EmailStr | None = None
-    password: str | None = None
-
-    model_config = ConfigDict(
-        json_schema_extra={
-            "examples": [
-                {"name": "Alice Smith", "email": "alice.smith@example.com", "password": "newsecret"}
-            ]
-        }
-    )
-
+# Update the user
+user.name = "Alice Updated"
+user.save()
