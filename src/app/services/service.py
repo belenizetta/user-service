@@ -5,7 +5,6 @@ from ..schemas.requests import UserCreateRequest, UserUpdateRequest
 from ..schemas.responses import UserResponse
 from fastapi import HTTPException
 
-
 class UserService:
     def __init__(self, db: Session):
         self.db = db
@@ -55,4 +54,3 @@ class UserService:
         self.db.delete(row)
         self.db.commit()
         return True
-

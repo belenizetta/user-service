@@ -1,2 +1,1 @@
-__all__ = ["models"]
-
+DATABASE_URL=postgresql://myappuser:mypassword@localhost:5432/myapp

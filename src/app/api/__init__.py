@@ -1,2 +1,1 @@
-__all__ = ["router"]
-
+uvicorn src.app.main:app --reload

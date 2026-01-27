@@ -1,16 +1,8 @@
-from pydantic import BaseModel, EmailStr, ConfigDict
+# Create an instance of UserResponse
+user_response = UserResponse(name="Alice", email="alice@example.com")
 
+# Save the user to the database
+user_response.save()
 
-class UserResponse(BaseModel):
-    id: int
-    name: str
-    email: EmailStr
-
-    model_config = ConfigDict(
-        json_schema_extra={
-            "examples": [
-                {"id": 1, "name": "Alice", "email": "alice@example.com"}
-            ]
-        }
-    )
-
+# Delete the user from the database
+user_response.delete()

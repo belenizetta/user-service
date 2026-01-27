@@ -5,17 +5,15 @@ from src.app.models.models import Base
 from src.app.services.service import UserService
 from src.app.schemas.requests import UserCreateRequest, UserUpdateRequest
 
-
-def setup_sqlite():
-    url = "sqlite+pysqlite:///:memory:"
+def setup_postgresql():
+    url = "postgresql://username:password@localhost:5432/your_database_name"
     engine = create_engine(url, future=True)
     Base.metadata.create_all(engine)
     SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
     return SessionLocal()
 
-
 def test_service_crud():
-    db = setup_sqlite()
+    db = setup_postgresql()
     service = UserService(db)
 
     created = service.create(UserCreateRequest(name="Alice", email="alice@example.com", password="x"))
@@ -34,4 +32,3 @@ def test_service_crud():
     ok = service.delete(created.id)
     assert ok is True
     assert service.get(created.id) is None
-
