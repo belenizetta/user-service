@@ -4,12 +4,12 @@ from pydantic import BaseModel, EmailStr, ConfigDict
 class UserCreateRequest(BaseModel):
     name: str
     email: EmailStr
-    password: str
+    hashed_password: str
 
     model_config = ConfigDict(
         json_schema_extra={
             "examples": [
-                {"name": "Alice", "email": "alice@example.com", "password": "secret"}
+                {"name": "Alice", "email": "alice@example.com", "hashed_password": "secret"}
             ]
         }
     )
@@ -18,13 +18,12 @@ class UserCreateRequest(BaseModel):
 class UserUpdateRequest(BaseModel):
     name: str | None = None
     email: EmailStr | None = None
-    password: str | None = None
+    hashed_password: str | None = None
 
     model_config = ConfigDict(
         json_schema_extra={
             "examples": [
-                {"name": "Alice Smith", "email": "alice.smith@example.com", "password": "newsecret"}
+                {"name": "Alice Smith", "email": "alice.smith@example.com", "hashed_password": "newsecret"}
             ]
         }
     )
-

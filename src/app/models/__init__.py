@@ -1,2 +1,1 @@
-__all__ = ["models"]
-
+from .user import User
