@@ -1,3 +1,4 @@
+DATABASE_URL = 'postgresql+psycopg://postgres:postgres@localhost:5432/app_db'
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, Session
 from ..config import get_settings
