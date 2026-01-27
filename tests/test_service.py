@@ -1,7 +1,7 @@
 import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from src.app.models.models import Base
+from src.app.models.models import Base, User
 from src.app.services.service import UserService
 from src.app.schemas.requests import UserCreateRequest, UserUpdateRequest
 
@@ -34,4 +34,3 @@ def test_service_crud():
     ok = service.delete(created.id)
     assert ok is True
     assert service.get(created.id) is None
-
