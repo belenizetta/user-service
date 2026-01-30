@@ -1,16 +1,17 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from ..db.session import get_db
-from ..services.service import UserService
 from ..schemas.requests import UserCreateRequest, UserUpdateRequest
 from ..schemas.responses import UserResponse
-
+from ..utils import validate_email
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
 
 @router.post("", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 def create_user(payload: UserCreateRequest, db: Session = Depends(get_db)):
+    if not validate_email(payload.email):
+        raise HTTPException(status_code=400, detail="Invalid email")
     service = UserService(db)
     return service.create(payload)
 
@@ -32,6 +33,8 @@ def get_user(user_id: int, db: Session = Depends(get_db)):
 
 @router.put("/{user_id}", response_model=UserResponse)
 def update_user(user_id: int, payload: UserUpdateRequest, db: Session = Depends(get_db)):
+    if not validate_email(payload.email):
+        raise HTTPException(status_code=400, detail="Invalid email")
     service = UserService(db)
     updated = service.update(user_id, payload)
     if not updated:
@@ -46,4 +49,3 @@ def delete_user(user_id: int, db: Session = Depends(get_db)):
     if not deleted:
         raise HTTPException(status_code=404, detail="User not found")
     return None
-

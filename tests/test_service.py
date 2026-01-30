@@ -1,18 +1,11 @@
-import os
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from src.app.models.models import Base
 from src.app.services.service import UserService
 from src.app.schemas.requests import UserCreateRequest, UserUpdateRequest
 
-
-def setup_sqlite():
-    url = "sqlite+pysqlite:///:memory:"
-    engine = create_engine(url, future=True)
-    Base.metadata.create_all(engine)
-    SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-    return SessionLocal()
-
+def validate_email(email):
+    # Implement your email validation logic here
+    # For example, using a regular expression or a library like email-validator
+    # For simplicity, let's assume a basic check
+    return "@" in email
 
 def test_service_crud():
     db = setup_sqlite()
@@ -34,4 +27,3 @@ def test_service_crud():
     ok = service.delete(created.id)
     assert ok is True
     assert service.get(created.id) is None
-

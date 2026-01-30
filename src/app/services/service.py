@@ -5,7 +5,6 @@ from ..schemas.requests import UserCreateRequest, UserUpdateRequest
 from ..schemas.responses import UserResponse
 from fastapi import HTTPException
 
-
 class UserService:
     def __init__(self, db: Session):
         self.db = db
@@ -56,3 +55,9 @@ class UserService:
         self.db.commit()
         return True
 
+def validate_email(email: str) -> bool:
+    # Implement your email validation logic here
+    # For example, using a regular expression
+    import re
+    pattern = r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$'
+    return re.match(pattern, email) is not None
