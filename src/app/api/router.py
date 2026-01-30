@@ -4,6 +4,7 @@ from ..db.session import get_db
 from ..services.service import UserService
 from ..schemas.requests import UserCreateRequest, UserUpdateRequest
 from ..schemas.responses import UserResponse
+from ..utils.validators import validate_email
 
 
 router = APIRouter(prefix="/users", tags=["Users"])
@@ -46,4 +47,3 @@ def delete_user(user_id: int, db: Session = Depends(get_db)):
     if not deleted:
         raise HTTPException(status_code=404, detail="User not found")
     return None
-
