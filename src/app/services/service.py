@@ -14,7 +14,7 @@ class UserService:
         existing = self.db.execute(select(User).where(User.email == payload.email)).scalar_one_or_none()
         if existing:
             raise HTTPException(status_code=400, detail="Email already exists")
-        entity = User(name=payload.name, email=payload.email, password=payload.password)
+        entity = User(name=payload.name, email=payload.email, hashed_password=payload.hashed_password)
         self.db.add(entity)
         self.db.commit()
         self.db.refresh(entity)
@@ -42,8 +42,8 @@ class UserService:
             row.name = payload.name
         if payload.email is not None:
             row.email = payload.email
-        if payload.password is not None:
-            row.password = payload.password
+        if payload.hashed_password is not None:
+            row.hashed_password = payload.hashed_password
         self.db.commit()
         self.db.refresh(row)
         return UserResponse(id=row.id, name=row.name, email=row.email)
