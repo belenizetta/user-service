@@ -1,10 +1,5 @@
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
-from sqlalchemy import String, Integer
-
-
-class Base(DeclarativeBase):
-    pass
-
+from typing import Optional
+from app.utils.email_validation import validate_email
 
 class User(Base):
     __tablename__ = "users"
@@ -14,3 +9,5 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True, nullable=False)
     password: Mapped[str] = mapped_column(String(255), nullable=False)
 
+    def __repr__(self):
+        return f"User(id={self.id}, name={self.name}, email={self.email})"

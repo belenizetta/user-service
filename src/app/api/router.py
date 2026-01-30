@@ -1,10 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from ..db.session import get_db
-from ..services.service import UserService
 from ..schemas.requests import UserCreateRequest, UserUpdateRequest
 from ..schemas.responses import UserResponse
-
+from ..utils import validate_email
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -47,3 +46,11 @@ def delete_user(user_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="User not found")
     return None
 
+
+# Utility function to validate email
+def validate_email(email: str):
+    if not email:
+        raise HTTPException(status_code=400, detail="Email is required")
+    if not email.endswith("@example.com"):
+        raise HTTPException(status_code=400, detail="Email must be from example.com")
+    return True

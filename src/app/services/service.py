@@ -5,7 +5,6 @@ from ..schemas.requests import UserCreateRequest, UserUpdateRequest
 from ..schemas.responses import UserResponse
 from fastapi import HTTPException
 
-
 class UserService:
     def __init__(self, db: Session):
         self.db = db
@@ -56,3 +55,8 @@ class UserService:
         self.db.commit()
         return True
 
+def validate_email(email: str) -> bool:
+    # Implement your email validation logic here
+    # For example, using a regular expression or a library like email-validator
+    # This function should return True if the email is valid, False otherwise
+    pass
