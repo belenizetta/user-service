@@ -18,7 +18,7 @@ def test_service_crud():
     db = setup_sqlite()
     service = UserService(db)
 
-    created = service.create(UserCreateRequest(name="Alice", email="alice@example.com", password="x"))
+    created = service.create(UserCreateRequest(name="Alice", email="alice@example.com", hashed_password="x"))
     assert created.id > 0
     assert created.name == "Alice"
 
