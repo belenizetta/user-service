@@ -1,136 +1,81 @@
-{
-  "openapi": "3.0.2",
-  "info": {
-    "title": "user-service",
-    "version": "1.0.0",
-    "description": "Servicio de usuarios con CRUD completo"
-  },
-  "paths": {
-    "/health": {
-      "get": {
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {"status": {"type": "string"}},
-                  "example": {"status": "ok"}
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/users": {
-      "get": {
-        "tags": ["Users"],
-        "responses": {
-          "200": {
-            "description": "Lista de usuarios",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {"$ref": "#/components/schemas/UserResponse"},
-                  "example": [{"id": 1, "name": "Alice", "email": "alice@example.com"}]
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": ["Users"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {"$ref": "#/components/schemas/UserCreateRequest"},
-              "examples": {
-                "default": {
-                  "value": {"name": "Alice", "email": "alice@example.com", "password": "secret"}
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Usuario creado",
-            "content": {
-              "application/json": {
-                "schema": {"$ref": "#/components/schemas/UserResponse"},
-                "examples": {
-                  "default": {"value": {"id": 1, "name": "Alice", "email": "alice@example.com"}}
-                }
-              }
-            }
-          },
-          "400": {"description": "Email ya existe"}
-        }
-      }
-    },
-    "/users/{user_id}": {
-      "get": {
-        "tags": ["Users"],
-        "parameters": [{"name": "user_id", "in": "path", "required": true, "schema": {"type": "integer"}}],
-        "responses": {
-          "200": {
-            "description": "Usuario",
-            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UserResponse"}}}
-          },
-          "404": {"description": "No encontrado"}
-        }
-      },
-      "put": {
-        "tags": ["Users"],
-        "parameters": [{"name": "user_id", "in": "path", "required": true, "schema": {"type": "integer"}}],
-        "requestBody": {
-          "required": true,
-          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UserUpdateRequest"}}}
-        },
-        "responses": {
-          "200": {"description": "Actualizado", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UserResponse"}}}},
-          "404": {"description": "No encontrado"}
-        }
-      },
-      "delete": {
-        "tags": ["Users"],
-        "parameters": [{"name": "user_id", "in": "path", "required": true, "schema": {"type": "integer"}}],
-        "responses": {"204": {"description": "Eliminado"}, "404": {"description": "No encontrado"}}
-      }
-    }
-  },
-  "components": {
-    "schemas": {
-      "UserResponse": {
-        "type": "object",
-        "properties": {
-          "id": {"type": "integer"},
-          "name": {"type": "string"},
-          "email": {"type": "string", "format": "email"}
-        }
-      },
-      "UserCreateRequest": {
-        "type": "object",
-        "required": ["name", "email", "password"],
-        "properties": {
-          "name": {"type": "string"},
-          "email": {"type": "string", "format": "email"},
-          "password": {"type": "string"}
-        }
-      },
-      "UserUpdateRequest": {
-        "type": "object",
-        "properties": {
-          "name": {"type": "string"},
-          "email": {"type": "string", "format": "email"},
-          "password": {"type": "string"}
-        }
-      }
-    }
-  }
-}
+# Import necessary libraries
+from typing import Optional
+from pydantic import BaseModel, ValidationError
+
+# Define the User model with is_active field
+class User(BaseModel):
+    id: int
+    name: str
+    email: str
+    is_active: bool
+
+    class Config:
+        orm_mode = True
+
+# Define the UserCreateRequest model
+class UserCreateRequest(BaseModel):
+    name: str
+    email: str
+    password: str
+
+    class Config:
+        orm_mode = True
+
+# Define the UserUpdateRequest model
+class UserUpdateRequest(BaseModel):
+    name: Optional[str] = None
+    email: Optional[str] = None
+    password: Optional[str] = None
+
+    class Config:
+        orm_mode = True
+
+# Define the UserResponse model
+class UserResponse(BaseModel):
+    id: int
+    name: str
+    email: str
+    is_active: bool
+
+    class Config:
+        orm_mode = True
+
+# Define the User service
+class UserService:
+    def __init__(self, db):
+        self.db = db
+
+    def create_user(self, user_data: UserCreateRequest) -> UserResponse:
+        try:
+            user = User(name=user_data.name, email=user_data.email, is_active=True)
+            self.db.add(user)
+            self.db.commit()
+            return user
+        except ValidationError as e:
+            raise ValidationError(str(e))
+
+    def get_user(self, user_id: int) -> UserResponse:
+        user = self.db.query(User).filter_by(id=user_id).first()
+        if user:
+            return user
+        else:
+            raise ValueError("User not found")
+
+    def update_user(self, user_id: int, user_data: UserUpdateRequest) -> UserResponse:
+        user = self.db.query(User).filter_by(id=user_id).first()
+        if user:
+            user.name = user_data.name if user_data.name else user.name
+            user.email = user_data.email if user_data.email else user.email
+            user.is_active = user_data.is_active if user_data.is_active is not None else user.is_active
+            self.db.commit()
+            return user
+        else:
+            raise ValueError("User not found")
+
+    def delete_user(self, user_id: int) -> None:
+        user = self.db.query(User).filter_by(id=user_id).first()
+        if user:
+            self.db.delete(user)
+            self.db.commit()
+        else:
+            raise ValueError("User not found")
