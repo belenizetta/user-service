@@ -5,7 +5,6 @@ from ..schemas.requests import UserCreateRequest, UserUpdateRequest
 from ..schemas.responses import UserResponse
 from fastapi import HTTPException
 
-
 class UserService:
     def __init__(self, db: Session):
         self.db = db
@@ -56,3 +55,19 @@ class UserService:
         self.db.commit()
         return True
 
+# Function to validate stock
+def validate_stock(stock):
+    if stock <= 0:
+        raise HTTPException(status_code=400, detail="Stock must be greater than 0")
+
+# Move the validation logic to a separate function
+def create_user_with_stock_validation(payload: UserCreateRequest, stock: int) -> UserResponse:
+    validate_stock(stock)
+    existing = self.db.execute(select(User).where(User.email == payload.email)).scalar_one_or_none()
+    if existing:
+        raise HTTPException(status_code=400, detail="Email already exists")
+    entity = User(name=payload.name, email=payload.email, password=payload.password, stock=stock)
+    self.db.add(entity)
+    self.db.commit()
+    self.db.refresh(entity)
+    return UserResponse(id=entity.id, name=entity.name, email=entity.email, stock=entity.stock)

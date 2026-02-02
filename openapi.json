@@ -1,136 +1,55 @@
-{
-  "openapi": "3.0.2",
-  "info": {
-    "title": "user-service",
-    "version": "1.0.0",
-    "description": "Servicio de usuarios con CRUD completo"
-  },
-  "paths": {
-    "/health": {
-      "get": {
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {"status": {"type": "string"}},
-                  "example": {"status": "ok"}
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/users": {
-      "get": {
-        "tags": ["Users"],
-        "responses": {
-          "200": {
-            "description": "Lista de usuarios",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {"$ref": "#/components/schemas/UserResponse"},
-                  "example": [{"id": 1, "name": "Alice", "email": "alice@example.com"}]
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": ["Users"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {"$ref": "#/components/schemas/UserCreateRequest"},
-              "examples": {
-                "default": {
-                  "value": {"name": "Alice", "email": "alice@example.com", "password": "secret"}
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Usuario creado",
-            "content": {
-              "application/json": {
-                "schema": {"$ref": "#/components/schemas/UserResponse"},
-                "examples": {
-                  "default": {"value": {"id": 1, "name": "Alice", "email": "alice@example.com"}}
-                }
-              }
-            }
-          },
-          "400": {"description": "Email ya existe"}
-        }
-      }
-    },
-    "/users/{user_id}": {
-      "get": {
-        "tags": ["Users"],
-        "parameters": [{"name": "user_id", "in": "path", "required": true, "schema": {"type": "integer"}}],
-        "responses": {
-          "200": {
-            "description": "Usuario",
-            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UserResponse"}}}
-          },
-          "404": {"description": "No encontrado"}
-        }
-      },
-      "put": {
-        "tags": ["Users"],
-        "parameters": [{"name": "user_id", "in": "path", "required": true, "schema": {"type": "integer"}}],
-        "requestBody": {
-          "required": true,
-          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UserUpdateRequest"}}}
-        },
-        "responses": {
-          "200": {"description": "Actualizado", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UserResponse"}}}},
-          "404": {"description": "No encontrado"}
-        }
-      },
-      "delete": {
-        "tags": ["Users"],
-        "parameters": [{"name": "user_id", "in": "path", "required": true, "schema": {"type": "integer"}}],
-        "responses": {"204": {"description": "Eliminado"}, "404": {"description": "No encontrado"}}
-      }
-    }
-  },
-  "components": {
-    "schemas": {
-      "UserResponse": {
-        "type": "object",
-        "properties": {
-          "id": {"type": "integer"},
-          "name": {"type": "string"},
-          "email": {"type": "string", "format": "email"}
-        }
-      },
-      "UserCreateRequest": {
-        "type": "object",
-        "required": ["name", "email", "password"],
-        "properties": {
-          "name": {"type": "string"},
-          "email": {"type": "string", "format": "email"},
-          "password": {"type": "string"}
-        }
-      },
-      "UserUpdateRequest": {
-        "type": "object",
-        "properties": {
-          "name": {"type": "string"},
-          "email": {"type": "string", "format": "email"},
-          "password": {"type": "string"}
-        }
-      }
-    }
-  }
-}
+# Import necessary libraries
+from flask import Flask, request, jsonify
+from flask_sqlalchemy import SQLAlchemy
+from flask_marshmallow import Marshmallow
+from flask_jwt_extended import JWTManager, create_access_token, get_jwt_identity
+
+app = Flask(__name__)
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///users.db'
+app.config['JWT_SECRET_KEY'] = 'your_secret_key'
+db = SQLAlchemy(app)
+ma = Marshmallow(app)
+jwt = JWTManager(app)
+
+# Define the User model
+class User(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    email = db.Column(db.String(100), unique=True, nullable=False)
+    password = db.Column(db.String(100), nullable=False)
+
+# Define the UserSchema
+class UserSchema(ma.Schema):
+    class Meta:
+        fields = ['id', 'name', 'email']
+
+# Create the database tables
+db.create_all()
+
+# Define the endpoint for creating users
+@app.route('/users', methods=['POST'])
+def create_user():
+    # Validate the request data
+    user_data = request.get_json()
+    if not user_data:
+        return jsonify({'error': 'No data provided'}), 400
+
+    # Check if the email already exists
+    existing_user = User.query.filter_by(email=user_data['email']).first()
+    if existing_user:
+        return jsonify({'error': 'Email already exists'}), 400
+
+    # Create a new user
+    new_user = User(name=user_data['name'], email=user_data['email'], password=user_data['password'])
+    db.session.add(new_user)
+    db.session.commit()
+
+    # Create an access token for the new user
+    access_token = create_access_token(identity=new_user.id)
+
+    # Return the new user and the access token
+    return jsonify({'user': UserSchema().dump(new_user), 'access_token': access_token}), 201
+
+# Run the Flask application
+if __name__ == '__main__':
+    app.run(debug=True)
