@@ -12,7 +12,10 @@ router = APIRouter(prefix="/users", tags=["Users"])
 @router.post("", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 def create_user(payload: UserCreateRequest, db: Session = Depends(get_db)):
     service = UserService(db)
-    return service.create(payload)
+    try:
+        return service.create(payload)
+    except IntegrityError:
+        raise HTTPException(status_code=400, detail="Email already exists")
 
 
 @router.get("", response_model=list[UserResponse])
@@ -46,4 +49,3 @@ def delete_user(user_id: int, db: Session = Depends(get_db)):
     if not deleted:
         raise HTTPException(status_code=404, detail="User not found")
     return None
-

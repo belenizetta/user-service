@@ -90,7 +90,16 @@
         "parameters": [{"name": "user_id", "in": "path", "required": true, "schema": {"type": "integer"}}],
         "requestBody": {
           "required": true,
-          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UserUpdateRequest"}}}
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/UserUpdateRequest"},
+              "examples": {
+                "default": {
+                  "value": {"name": "Alice", "email": "alice@example.com", "password": "secret"}
+                }
+              }
+            }
+          }
         },
         "responses": {
           "200": {"description": "Actualizado", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UserResponse"}}}},
