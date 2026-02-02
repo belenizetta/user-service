@@ -1,4 +1,5 @@
 from pydantic import BaseModel, EmailStr, ConfigDict
+from typing import Optional
 
 
 class UserCreateRequest(BaseModel):
@@ -16,9 +17,9 @@ class UserCreateRequest(BaseModel):
 
 
 class UserUpdateRequest(BaseModel):
-    name: str | None = None
-    email: EmailStr | None = None
-    password: str | None = None
+    name: Optional[str] = None
+    email: Optional[EmailStr] = None
+    password: Optional[str] = None
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -28,3 +29,18 @@ class UserUpdateRequest(BaseModel):
         }
     )
 
+
+class User(BaseModel):
+    id: int
+    name: str
+    email: EmailStr
+    password: str
+    is_active: bool
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {"id": 1, "name": "Alice", "email": "alice@example.com", "password": "secret", "is_active": True}
+            ]
+        }
+    )
