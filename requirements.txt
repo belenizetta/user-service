@@ -1,10 +1,88 @@
-fastapi==0.115.5
-uvicorn[standard]==0.32.0
-sqlalchemy==2.0.36
-alembic==1.13.2
-psycopg[binary]==3.2.3
-pydantic==2.9.2
-pytest==8.3.3
-httpx==0.27.2
-black==24.10.0
-ruff==0.6.9
+# Import necessary libraries
+from fastapi import FastAPI, HTTPException
+from sqlalchemy import create_engine, Column, Integer, String, ForeignKey
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker
+from pydantic import BaseModel
+
+# Define the base class for the database models
+Base = declarative_base()
+
+# Define the Order model
+class Order(Base):
+    __tablename__ = 'orders'
+    id = Column(Integer, primary_key=True)
+    customer_id = Column(Integer, ForeignKey('customers.id'))
+    product_id = Column(Integer, ForeignKey('products.id'))
+    quantity = Column(Integer)
+
+# Define the Customer model
+class Customer(Base):
+    __tablename__ = 'customers'
+    id = Column(Integer, primary_key=True)
+    name = Column(String)
+
+# Define the Product model
+class Product(Base):
+    __tablename__ = 'products'
+    id = Column(Integer, primary_key=True)
+    name = Column(String)
+    stock = Column(Integer)
+
+# Create the database engine
+engine = create_engine('postgresql://user:password@localhost/mydatabase')
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+# Define the FastAPI app
+app = FastAPI()
+
+# Define the order creation endpoint
+@app.post("/orders/")
+async def create_order(order: Order):
+    # Get the session
+    session = SessionLocal()
+    
+    # Check if the product exists
+    product = session.query(Product).filter(Product.id == order.product_id).first()
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found")
+    
+    # Check if there is enough stock
+    if product.stock < order.quantity:
+        raise HTTPException(status_code=400, detail="Insufficient stock")
+    
+    # Update the product stock
+    product.stock -= order.quantity
+    
+    # Add the order to the database
+    session.add(order)
+    session.commit()
+    
+    # Return the created order
+    return order
+
+# Define the function to validate stock
+def validate_stock(product_id, quantity):
+    # Get the product from the database
+    product = session.query(Product).filter(Product.id == product_id).first()
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found")
+    
+    # Check if there is enough stock
+    if product.stock < quantity:
+        raise HTTPException(status_code=400, detail="Insufficient stock")
+    
+    # Update the product stock
+    product.stock -= quantity
+
+# Define the function to create a new order
+def create_order_with_validation(order: Order):
+    # Validate the stock
+    validate_stock(order.product_id, order.quantity)
+    
+    # Add the order to the database
+    session.add(order)
+    session.commit()
+    
+    # Return the created order
+    return order

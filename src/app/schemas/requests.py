@@ -1,5 +1,5 @@
 from pydantic import BaseModel, EmailStr, ConfigDict
-
+from typing import List
 
 class UserCreateRequest(BaseModel):
     name: str
@@ -28,3 +28,16 @@ class UserUpdateRequest(BaseModel):
         }
     )
 
+class OrderCreateRequest(BaseModel):
+    user_id: int
+    items: List[dict]  # Assuming items are represented as a list of dictionaries
+
+    def validate_stock(self, stock):
+        # Implement stock validation logic here
+        # For example, check if the requested items are available in stock
+        pass
+
+    def create_order(self):
+        # Implement order creation logic here
+        # For example, save the order to the database
+        pass

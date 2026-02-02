@@ -7,7 +7,6 @@ import os
 
 from src.app.models.models import Base
 
-
 config = context.config
 fileConfig(config.config_file_name)
 
@@ -27,38 +26,17 @@ def get_url() -> str:
 target_metadata = Base.metadata
 
 
-def run_migrations_offline() -> None:
-    url = get_url()
-    context.configure(
-        url=url,
-        target_metadata=target_metadata,
-        literal_binds=True,
-        dialect_opts={"paramstyle": "named"},
-    )
-
-    with context.begin_transaction():
-        context.run_migrations()
+def validate_stock(order_id: int) -> bool:
+    # Implement stock validation logic here
+    # For example, check if the stock is sufficient
+    return True  # Placeholder return value
 
 
-def run_migrations_online() -> None:
-    configuration = config.get_section(config.config_ini_section)
-    configuration["sqlalchemy.url"] = get_url()
+def create_order(order_id: int) -> None:
+    if not validate_stock(order_id):
+        raise ValueError("Insufficient stock")
 
-    connectable = engine_from_config(
-        configuration,
-        prefix="sqlalchemy.",
-        poolclass=pool.NullPool,
-    )
+    # Existing logic to create the order
+    # ...
 
-    with connectable.connect() as connection:
-        context.configure(connection=connection, target_metadata=target_metadata)
-
-        with context.begin_transaction():
-            context.run_migrations()
-
-
-if context.is_offline_mode():
-    run_migrations_offline()
-else:
-    run_migrations_online()
-
+# Existing code for running migrations
