@@ -1,16 +1,16 @@
 from pydantic import BaseModel, EmailStr, ConfigDict
-
+from typing import Optional
 
 class UserResponse(BaseModel):
     id: int
     name: str
     email: EmailStr
+    is_active: bool
 
     model_config = ConfigDict(
         json_schema_extra={
             "examples": [
-                {"id": 1, "name": "Alice", "email": "alice@example.com"}
+                {"id": 1, "name": "Alice", "email": "alice@example.com", "is_active": True}
             ]
         }
     )
-
