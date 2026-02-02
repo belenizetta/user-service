@@ -50,3 +50,16 @@ app.include_router(api_router, prefix="")
 def health() -> dict:
     return {"status": "ok"}
 
+# Move the stock validation logic to a private or service function
+def validate_stock(order):
+    # Add your stock validation logic here
+    pass
+
+@app.post("/orders")
+def create_order(order: dict, settings: Settings = Depends(get_settings)):
+    # Validate stock before creating the order
+    validate_stock(order)
+    
+    # Existing logic to create the order
+    # ...
+    return {"message": "Order created successfully"}

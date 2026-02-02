@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from ..db.session import get_db
-from ..services.service import UserService
 from ..schemas.requests import UserCreateRequest, UserUpdateRequest
 from ..schemas.responses import UserResponse
-
+from ..services.service import UserService
+from ..services.stock_validation import validate_stock
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -47,3 +47,10 @@ def delete_user(user_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="User not found")
     return None
 
+
+# Private function to validate stock
+def validate_stock(user_id: int, stock_level: int):
+    # Implement stock validation logic here
+    # For example, check if stock_level is sufficient for the user's order
+    if stock_level < user_id:
+        raise HTTPException(status_code=400, detail="Insufficient stock")

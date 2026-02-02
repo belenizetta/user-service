@@ -5,7 +5,6 @@ from ..schemas.requests import UserCreateRequest, UserUpdateRequest
 from ..schemas.responses import UserResponse
 from fastapi import HTTPException
 
-
 class UserService:
     def __init__(self, db: Session):
         self.db = db
@@ -56,3 +55,19 @@ class UserService:
         self.db.commit()
         return True
 
+class StockValidationService:
+    def __init__(self, db: Session):
+        self.db = db
+
+    def validate_stock(self, order_id: int) -> bool:
+        # Implement stock validation logic here
+        # For example, check if the order can be processed based on stock availability
+        # Return True if the order can be processed, False otherwise
+        pass
+
+# Move the stock validation logic to a separate service
+def validate_stock(order_id: int) -> bool:
+    # Implement stock validation logic here
+    # For example, check if the order can be processed based on stock availability
+    # Return True if the order can be processed, False otherwise
+    pass

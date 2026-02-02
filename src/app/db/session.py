@@ -15,3 +15,8 @@ def get_db() -> Session:
     finally:
         db.close()
 
+
+def validate_stock(order_id: int) -> bool:
+    # Implement stock validation logic here
+    # For example, check if the stock is sufficient for the order
+    return True  # Placeholder return value

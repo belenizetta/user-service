@@ -1,5 +1,5 @@
 from pydantic import BaseModel, EmailStr, ConfigDict
-
+from src.app.services.stock import validate_stock
 
 class UserCreateRequest(BaseModel):
     name: str
@@ -27,4 +27,3 @@ class UserUpdateRequest(BaseModel):
             ]
         }
     )
-
