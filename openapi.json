@@ -90,10 +90,21 @@
         "parameters": [{"name": "user_id", "in": "path", "required": true, "schema": {"type": "integer"}}],
         "requestBody": {
           "required": true,
-          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UserUpdateRequest"}}}
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/UserUpdateRequest"},
+              "examples": {
+                "default": {
+                  "value": {"name": "Alice", "email": "alice@example.com", "password": "secret"}
+                }
+              }
+            }
+          }
         },
         "responses": {
-          "200": {"description": "Actualizado", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UserResponse"}}}},
+          "200": {
+            "description": "Actualizado",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UserResponse"}}}},
           "404": {"description": "No encontrado"}
         }
       },
@@ -111,7 +122,8 @@
         "properties": {
           "id": {"type": "integer"},
           "name": {"type": "string"},
-          "email": {"type": "string", "format": "email"}
+          "email": {"type": "string", "format": "email"},
+          "is_active": {"type": "boolean", "required": true}
         }
       },
       "UserCreateRequest": {

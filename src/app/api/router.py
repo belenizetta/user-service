@@ -11,6 +11,8 @@ router = APIRouter(prefix="/users", tags=["Users"])
 
 @router.post("", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 def create_user(payload: UserCreateRequest, db: Session = Depends(get_db)):
+    if not payload.is_active:
+        raise HTTPException(status_code=422, detail="is_active field is required")
     service = UserService(db)
     return service.create(payload)
 
@@ -32,6 +34,8 @@ def get_user(user_id: int, db: Session = Depends(get_db)):
 
 @router.put("/{user_id}", response_model=UserResponse)
 def update_user(user_id: int, payload: UserUpdateRequest, db: Session = Depends(get_db)):
+    if not payload.is_active:
+        raise HTTPException(status_code=422, detail="is_active field is required")
     service = UserService(db)
     updated = service.update(user_id, payload)
     if not updated:
@@ -46,4 +50,3 @@ def delete_user(user_id: int, db: Session = Depends(get_db)):
     if not deleted:
         raise HTTPException(status_code=404, detail="User not found")
     return None
-
