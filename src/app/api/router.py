@@ -12,7 +12,10 @@ router = APIRouter(prefix="/users", tags=["Users"])
 @router.post("", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 def create_user(payload: UserCreateRequest, db: Session = Depends(get_db)):
     service = UserService(db)
-    return service.create(payload)
+    user = service.create(payload)
+    if not user:
+        raise HTTPException(status_code=400, detail="Invalid user data")
+    return user
 
 
 @router.get("", response_model=list[UserResponse])
@@ -35,7 +38,7 @@ def update_user(user_id: int, payload: UserUpdateRequest, db: Session = Depends(
     service = UserService(db)
     updated = service.update(user_id, payload)
     if not updated:
-        raise HTTPException(status_code=404, detail="User not found")
+        raise HTTPException(status_code=400, detail="Invalid user data")
     return updated
 
 
@@ -44,6 +47,5 @@ def delete_user(user_id: int, db: Session = Depends(get_db)):
     service = UserService(db)
     deleted = service.delete(user_id)
     if not deleted:
-        raise HTTPException(status_code=404, detail="User not found")
+        raise HTTPException(status_code=400, detail="Invalid user data")
     return None
-
