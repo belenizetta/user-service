@@ -5,8 +5,7 @@ from sqlalchemy import pool
 from alembic import context
 import os
 
-from src.app.models.models import Base
-
+from src.app.models.models import Base, User  # Add User model import
 
 config = context.config
 fileConfig(config.config_file_name)
@@ -61,4 +60,3 @@ if context.is_offline_mode():
     run_migrations_offline()
 else:
     run_migrations_online()
-
